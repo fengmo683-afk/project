@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            overflow: hidden;
+        }
+
+        /* Animated background particles */
+        .particles {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            animation: float linear infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-110vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Glowing orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+            animation: orbPulse 8s ease-in-out infinite alternate;
+            z-index: 0;
+        }
+
+        .orb-1 {
+            width: 400px; height: 400px;
+            background: #667eea;
+            top: -100px; left: -100px;
+            animation-delay: 0s;
+        }
+
+        .orb-2 {
+            width: 350px; height: 350px;
+            background: #764ba2;
+            bottom: -80px; right: -80px;
+            animation-delay: -3s;
+        }
+
+        .orb-3 {
+            width: 250px; height: 250px;
+            background: #f093fb;
+            top: 50%; left: 60%;
+            animation-delay: -5s;
+        }
+
+        @keyframes orbPulse {
+            0% { transform: scale(1) translate(0, 0); }
+            100% { transform: scale(1.3) translate(30px, -20px); }
+        }
+
+        /* Registration card - glassmorphism */
+        .register-card {
+            position: relative;
+            z-index: 1;
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 44px 40px;
+            border-radius: 20px;
+            box-shadow:
+                0 8px 32px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            width: 100%;
+            max-width: 440px;
+            animation: cardEnter 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        @keyframes cardEnter {
+            0% { opacity: 0; transform: translateY(40px) scale(0.96); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .register-card h1 {
+            text-align: center;
+            margin-bottom: 6px;
+            color: #fff;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .register-card p.subtitle {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.55);
+            margin-bottom: 32px;
+            font-size: 14px;
+        }
+
+        /* Form groups */
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 500;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper svg {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            color: rgba(255, 255, 255, 0.3);
+            transition: color 0.3s;
+            pointer-events: none;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 14px 12px 44px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            font-size: 14px;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.05);
+            outline: none;
+            transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+        }
+
+        .form-group input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .form-group input:focus {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.08);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+        }
+
+        .form-group input:focus ~ svg,
+        .form-group input:focus + svg {
+            color: #667eea;
+        }
+
+        .input-wrapper:focus-within svg {
+            color: #667eea;
+        }
+
+        /* Password strength bar */
+        .strength-bar {
+            display: flex;
+            gap: 4px;
+            margin-top: 8px;
+            height: 4px;
+        }
+
+        .strength-bar .bar {
+            flex: 1;
+            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.1);
+            transition: background 0.3s;
+        }
+
+        .strength-bar.weak .bar:nth-child(1) { background: #e74c3c; }
+        .strength-bar.fair .bar:nth-child(1),
+        .strength-bar.fair .bar:nth-child(2) { background: #f39c12; }
+        .strength-bar.good .bar:nth-child(1),
+        .strength-bar.good .bar:nth-child(2),
+        .strength-bar.good .bar:nth-child(3) { background: #3498db; }
+        .strength-bar.strong .bar { background: #2ecc71; }
+
+        .strength-text {
+            font-size: 12px;
+            margin-top: 4px;
+            color: rgba(255, 255, 255, 0.4);
+            transition: color 0.3s;
+        }
+
+        .strength-text.weak { color: #e74c3c; }
+        .strength-text.fair { color: #f39c12; }
+        .strength-text.good { color: #3498db; }
+        .strength-text.strong { color: #2ecc71; }
+
+        /* Terms checkbox */
+        .form-options {
+            display: flex;
+            align-items: center;
+            margin-bottom: 24px;
+            font-size: 13px;
+        }
+
+        .form-options label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: rgba(255, 255, 255, 0.55);
+            cursor: pointer;
+        }
+
+        .form-options input[type="checkbox"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 1.5px solid rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .form-options input[type="checkbox"]:checked {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-color: transparent;
+        }
+
+        .form-options input[type="checkbox"]:checked::after {
+            content: "";
+            position: absolute;
+            left: 5px;
+            top: 1px;
+            width: 5px;
+            height: 10px;
+            border: solid #fff;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+
+        .form-options a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .form-options a:hover {
+            text-decoration: underline;
+        }
+
+        /* Submit button */
+        .btn-register {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-register::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .btn-register:hover::before {
+            opacity: 1;
+        }
+
+        .btn-register:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 24px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-register:active {
+            transform: translateY(0);
+        }
+
+        .btn-register:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Loading spinner */
+        .btn-register .spinner {
+            display: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .btn-register.loading .btn-text { display: none; }
+        .btn-register.loading .spinner { display: block; }
+
+        /* Error / success messages */
+        .msg {
+            font-size: 13px;
+            text-align: center;
+            margin-top: 12px;
+            display: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+
+        .msg.error {
+            color: #fca5a5;
+            background: rgba(231, 76, 60, 0.12);
+            border: 1px solid rgba(231, 76, 60, 0.2);
+        }
+
+        .msg.success {
+            color: #6ee7b7;
+            background: rgba(46, 204, 113, 0.12);
+            border: 1px solid rgba(46, 204, 113, 0.2);
+        }
+
+        /* Footer link */
+        .card-footer {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.45);
+        }
+
+        .card-footer a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .card-footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Row layout for name fields */
+        .form-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        /* Validation states */
+        .form-group input.valid {
+            border-color: #2ecc71;
+        }
+
+        .form-group input.invalid {
+            border-color: #e74c3c;
+        }
+
+        /* Responsive */
+        @media (max-width: 500px) {
+            .register-card {
+                margin: 16px;
+                padding: 32px 24px;
+            }
+
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background effects -->
+    <div class="particles" id="particles"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <!-- Registration card -->
+    <div class="register-card">
+        <h1>创建账号</h1>
+        <p class="subtitle">填写以下信息，开启你的旅程</p>
+
+        <form id="registerForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="firstName">名</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="firstName" placeholder="例如：三" required>
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.25a8.25 8.25 0 0116.5 0"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="lastName">姓</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="lastName" placeholder="例如：张" required>
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.25a8.25 8.25 0 0116.5 0"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="email">邮箱</label>
+                <div class="input-wrapper">
+                    <input type="email" id="email" placeholder="your@email.com" required>
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25H4.5a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15A2.25 2.25 0 002.25 6.75m19.5 0v.243a2.25 2.25 0 01-1.07 1.923l-7.5 4.616a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.923V6.75"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="username">用户名</label>
+                <div class="input-wrapper">
+                    <input type="text" id="username" placeholder="2-20个字符，字母、数字或下划线" required minlength="2" maxlength="20">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zm0 0c1.657 0 3.176.675 4.278 1.767A4.5 4.5 0 0120.25 18H3.75a4.5 4.5 0 011.472-4.233A6.004 6.004 0 019.5 12"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">密码</label>
+                <div class="input-wrapper">
+                    <input type="password" id="password" placeholder="至少8个字符" required minlength="8">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
+                    </svg>
+                </div>
+                <div class="strength-bar" id="strengthBar">
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                </div>
+                <div class="strength-text" id="strengthText"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">确认密码</label>
+                <div class="input-wrapper">
+                    <input type="password" id="confirmPassword" placeholder="再次输入密码" required>
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="form-options">
+                <label>
+                    <input type="checkbox" id="agree" required>
+                    <span>我同意 <a href="#">服务条款</a> 和 <a href="#">隐私政策</a></span>
+                </label>
+            </div>
+
+            <button type="submit" class="btn-register" id="registerBtn">
+                <span class="btn-text">注 册</span>
+                <div class="spinner"></div>
+            </button>
+
+            <div class="msg" id="msg"></div>
+        </form>
+
+        <div class="card-footer">
+            已有账号？<a href="login.html">立即登录</a>
+        </div>
+    </div>
+
+    <script>
+        // Generate floating particles
+        const particlesContainer = document.getElementById("particles");
+        for (let i = 0; i < 50; i++) {
+            const particle = document.createElement("div");
+            particle.classList.add("particle");
+            const size = Math.random() * 6 + 2;
+            particle.style.width = size + "px";
+            particle.style.height = size + "px";
+            particle.style.left = Math.random() * 100 + "%";
+            particle.style.top = Math.random() * 100 + 100 + "%";
+            particle.style.animationDuration = Math.random() * 15 + 10 + "s";
+            particle.style.animationDelay = Math.random() * 10 + "s";
+            particlesContainer.appendChild(particle);
+        }
+
+        // Form logic
+        const form = document.getElementById("registerForm");
+        const registerBtn = document.getElementById("registerBtn");
+        const msg = document.getElementById("msg");
+        const passwordInput = document.getElementById("password");
+        const strengthBar = document.getElementById("strengthBar");
+        const strengthText = document.getElementById("strengthText");
+
+        // Password strength checker
+        passwordInput.addEventListener("input", () => {
+            const val = passwordInput.value;
+            let score = 0;
+            if (val.length >= 8) score++;
+            if (/[a-z]/.test(val) && /[A-Z]/.test(val)) score++;
+            if (/\d/.test(val)) score++;
+            if (/[^a-zA-Z0-9]/.test(val)) score++;
+
+            strengthBar.className = "strength-bar";
+            strengthText.className = "strength-text";
+            strengthText.textContent = "";
+
+            if (val.length === 0) return;
+
+            const levels = ["weak", "fair", "good", "strong"];
+            const labels = ["弱", "一般", "良好", "强"];
+            const level = levels[score - 1] || "weak";
+            const label = labels[score - 1] || "弱";
+
+            strengthBar.classList.add(level);
+            strengthText.classList.add(level);
+            strengthText.textContent = "密码强度：" + label;
+        });
+
+        function showMessage(text, type) {
+            msg.textContent = text;
+            msg.className = "msg " + type;
+            msg.style.display = "block";
+        }
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const password = passwordInput.value;
+            const confirm = document.getElementById("confirmPassword").value;
+
+            if (password !== confirm) {
+                showMessage("两次输入的密码不一致", "error");
+                return;
+            }
+
+            msg.style.display = "none";
+            registerBtn.classList.add("loading");
+            registerBtn.disabled = true;
+
+            try {
+                const res = await fetch("/api/register", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        firstName: document.getElementById("firstName").value.trim(),
+                        lastName: document.getElementById("lastName").value.trim(),
+                        email: document.getElementById("email").value.trim(),
+                        username: document.getElementById("username").value.trim(),
+                        password,
+                    }),
+                });
+
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    throw new Error(data.message || "注册失败，请重试");
+                }
+
+                showMessage("注册成功！正在跳转到登录页面...", "success");
+                setTimeout(() => {
+                    window.location.href = "login.html";
+                }, 2000);
+            } catch (err) {
+                showMessage(err.message, "error");
+            } finally {
+                registerBtn.classList.remove("loading");
+                registerBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
